@@ -1,4 +1,5 @@
 import {buildExteriorCraft} from './exterior-craft.js';
+import {buildFurnitureCraft} from './furniture-craft.js';
 import {createEstateSetting} from './estate-setting.js';
 import {createGarden} from './garden.js';
 import * as THREE from 'three';
@@ -209,7 +210,7 @@ let tourHold = null;
 let transition = null;
 let ready = false;
 let shotIndex = 0;
-const roomShots = {living:7,study:10,guest:13,gym:18,kitchen:24,dining:26,shower1:31,bath1:34,master:41,bath2:44,shower2:46,bedroom2:49,gaming:51};
+const roomShots = {living:7,study:10,guest:13,gym:22,kitchen:27,dining:29,shower1:34,bath1:37,master:44,bath2:47,shower2:49,bedroom2:52,gaming:54};
 let needsRender = true;
 let toastTimer = null;
 let wheelImpulse = 0;
@@ -732,6 +733,7 @@ async function loadModels() {
     object.material = Array.isArray(object.material) ? object.material.map(temperLeaf) : temperLeaf(object.material);
   });
   buildExteriorCraft(groups);
+  buildFurnitureCraft(groups);
   const shelfMaterial = groups.Floor1.getObjectByName('Floor1__walnut').material.clone();
   const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(5.84, 2.69, .035), shelfMaterial);
   shelfBack.position.set(-10.65, 1.925, .17);
