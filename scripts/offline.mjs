@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const html = await readFile(path.join(root,'index.html'),'utf8');
 const packed={};
-const types={'.hdr':'application/octet-stream','.json':'application/json','.glb':'model/gltf-binary','.hdr':'application/octet-stream','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png'};
+const types={'.glb':'model/gltf-binary','.hdr':'application/octet-stream','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png'};
 async function collect(dir){
   for(const e of await readdir(path.join(root,dir),{withFileTypes:true})){
     const key=path.posix.join(dir,e.name);
@@ -17,9 +17,6 @@ async function collect(dir){
 }
 await collect('models');
 await collect('textures');
-await collect('hdri');
-await collect('details');
-await collect('garden');
 const jsTag=html.match(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*><\/script>/);
 const cssTag=html.match(/<link\b[^>]*\bhref="([^"]+\.css)"[^>]*>/);
 if(!jsTag||!cssTag)throw new Error('The production bundle is missing.');
