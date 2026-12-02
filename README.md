@@ -54,9 +54,8 @@ blender -b 尼斯海景房_精修.blend --python-exit-code 1 -P scripts/render-n
 
 ## GitHub 分卷还原
 
-为兼容网页上传限制，精修工程和离线漫游页面以 base64 文本分卷保存。下载后在仓库根目录运行：
+精修工程与 [azur-300 仓库](https://github.com/eunye0ngpark/azur-300) 中的文件完全一致（SHA-256：`cd315fbfa963d3969f11d9bc2047a7cb9f033bec9edc28dbcbbaee0cb17c4039`），请从该仓库获取完整的工程分卷并按其说明还原。离线漫游页面在本仓库以 base64 文本分卷保存，下载后在仓库根目录运行：
 
 ```sh
-for f in 尼斯海景房_精修.blend.part-*.base64; do base64 -d "$f"; done > 尼斯海景房_精修.blend
 for f in 尼斯海景房_离线漫游.html.part-*.base64; do base64 -d "$f"; done > 尼斯海景房_离线漫游.html
 ```
