@@ -1,27 +1,20 @@
-# 来源与复用记录
+# 资产与制作说明
 
-## Blender → Web 工作流
+- 当前建筑、庭院、室内布局、月洞木格屏及程序家具：均由本项目 `blender/build_chengyuan.py` 与 `blender/chengyuan_lib.py` 原创参数化建模，使用 Blender 生成并导出 GLB；当前网页未使用旧版 Tripo 模型或外部家具模型。
+- Blender → Web 工作流：参考并适配 `czlonkowski/blender-web-3d-skill`，commit `858762f1add7f1d9f5dcb1fb1d0b55f71906bf0d`，MIT License。所用优化脚本与许可证副本位于 `pipeline/`。
+- Three.js：MIT License，通过 npm 引入；模型使用 Meshopt 压缩，纹理由 gltf-transform 转为 WebP。
+- 环境光照：Poly Haven 的 `kloofendal_48d_partly_cloudy_puresky` HDRI，CC0。
+- 木纹、石材、织物、草纹与屏幕画面：由本项目脚本生成或绘制，不依赖外部家具素材。
+- 静态加载海报：用户提供的新中式外立面参考图，仅用于加载与 WebGL 失败时的视觉回退；可交互场景本身为真实 3D。
 
-- 项目：`czlonkowski/blender-web-3d-skill`
-- 来源：https://github.com/czlonkowski/blender-web-3d-skill
-- 应用：米制 Blender 建模、raw GLB 导出、gltf-transform / Meshopt 运行时优化、静态空间合批、AgX 与后处理检查。
-- 许可：MIT License，Copyright (c) 2026 Romuald Członkowski / AiAdvisors。
+本次优化增加了程序化陶瓦、檐下木作、窗框收口、入户台阶、分层植物和连续林地背景。
+庭院景石使用 Kless Gyzen 的 Rock Moss Set 01，CC0，https://polyhaven.com/a/rock_moss_set_01 。
+附带砾石纹理来自 Poly Haven Floor Pebbles 01，CC0，https://polyhaven.com/a/floor_pebbles_01 。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+2026 年 12 月家具细化：`src/furniture-craft.js` 追加原创建模的连续被面、软枕、沙发靠垫、弯曲椅背、马桶座圈、跑步机控制台和冰箱分门结构；未复制产品图片或第三方模型。造型参考了 IKEA STOCKHOLM 2025 沙发、Herman Miller Eames 曲木餐椅、TOTO Nexus 一体马桶、Titanium USA RT5 跑步机和 Samsung 法式对开冰箱的公开产品页面：
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-## 现代弧形落地灯
-
-- 来源：Kimi 可复用设计资产库，资产 ID `27fcb90a-b0f3-486c-9b50-3aeebacfae02`。
-- 文件：`lamp_on.blend`，保留原有层级，在公寓中重新定位并旋转；资产包未另附许可文本。
-
-## 精修版
-
-- 室内表面采用 Poly Haven 和 ambientCG 发布的七套 CC0 素材。每套的作者、尺寸、下载页和制作方式见 [室内材质记录](public/textures/interior/SOURCES.md)。
-- 白天天空采用 Pizzo Pernice 拍摄的纯天空全景，仅用于天空和光照；室内与海岸来自本项目的模型。[天空来源与太阳定位](public/textures/sky/SOURCES.md)
-- 客厅陈列莫奈 1884 年《博尔迪盖拉》的复制画。原画由芝加哥艺术博物馆收藏，Potter Palmer Collection，1922.426。复制图像为公共领域。[馆方画册](https://publications.artic.edu/node/135560) · [图像及版权记录](https://commons.wikimedia.org/wiki/File:Bordighera_by_Claude_Monet_1884.jpg)
-- 海岸形态、卵石滩和滨海步道参照当地公共资料，街区、房屋与植物按场景尺度重新建模。[尼斯旅游局](https://www.explorenicecotedazur.com/en/culture/promenade-des-anglais/) · [当地海岸观测资料](https://www.monlittoral.fr/littoral-regional/)
-- 运行时使用 Three.js 和它的扩展模块，按 MIT 许可分发。网页的日间和夕照为两种示意光照。
+- https://www.ikea.com/us/en/p/stockholm-2025-sofa-sundhamn-beige-00586096/
+- https://www.hermanmiller.com/content/dam/hermanmiller/documents/product_literature/product_sheets/eames_molded_plywood_dining_chair_wood_base_product_sheet.pdf
+- https://www.totousa.com/nexus-1g-one-piece-toilet-10-gpf-elongated-bowl
+- https://commercialfitnessequipment.com.au/products/titanium-usa-crt5-full-commercial-treadmill
+- https://www.samsung.com/us/business/refrigerators/french-door/bespoke-ai-24-cu-ft-counter-depth-3-door-french-door-refrigerator-with-zero-clearance-fit-dual-auto-ice-maker-in-stainless-steel-sku-rf70h25heraa/

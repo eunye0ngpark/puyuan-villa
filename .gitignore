@@ -1,6 +1,2 @@
-node_modules/
-dist/
-audit/
-renders/
-*.log
-.DS_Store
+node_modules
+dist
