@@ -54,9 +54,9 @@ blender -b 尼斯海景房_精修.blend --python-exit-code 1 -P scripts/render-n
 
 ## GitHub 分卷还原
 
-为兼容网页上传限制，精修工程和离线漫游页面以 5 MB 分卷保存。下载后在仓库根目录运行：
+为兼容网页上传限制，精修工程和离线漫游页面以 base64 文本分卷保存。下载后在仓库根目录运行：
 
 ```sh
-cat 尼斯海景房_精修.blend.part-* > 尼斯海景房_精修.blend
-cat 尼斯海景房_离线漫游.html.part-* > 尼斯海景房_离线漫游.html
+for f in 尼斯海景房_精修.blend.part-*.base64; do base64 -d "$f"; done > 尼斯海景房_精修.blend
+for f in 尼斯海景房_离线漫游.html.part-*.base64; do base64 -d "$f"; done > 尼斯海景房_离线漫游.html
 ```
