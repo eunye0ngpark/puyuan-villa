@@ -9,7 +9,6 @@ import { loadInteriorSurfaces } from './surfaces.js';
 import { refineUpholstery } from './upholstery.js';
 import { refineBedroomsAndPlants, hangRivieraPrint } from './interior.js';
 import { installPackedAssets } from './assets.js';
-import { assetURL } from './asset-url.js';
 installPackedAssets(THREE.DefaultLoadingManager);
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -270,14 +269,28 @@ function frame(){
   if(dirty){renderSample(simT);if(!paused||cameraTween||dragging)governor.sample(dt*1000);}
 }
 
+async function loadResidenceModel(loader) {
+  if (location.hostname !== 'eunye0ngpark.github.io') {
+    return loader.loadAsync('./models/azur-300-v002.glb', event => {
+      const p = event.total ? event.loaded / event.total : Math.min(.85, event.loaded / 1100000);
+      setProgress(10 + p * 58, '正在布置家具与落地窗');
+    });
+  }
+  const response = await fetch('https://cdn.jsdelivr.net/gh/eunye0ngpark/puyuan-villa@main/optimized-assets/azur-300-v002.glb.base64?v=open-sea');
+  if (!response.ok) throw new Error(`Model download failed: ${response.status}`);
+  setProgress(38, '正在布置家具与落地窗');
+  const base64 = await response.text();
+  const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+  setProgress(68, '正在布置家具与落地窗');
+  return loader.parseAsync(bytes.buffer, '');
+}
+
 async function init(){
   try{
     setProgress(8,'正在读取整层模型');
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const surfacesReady=loadInteriorSurfaces(renderer);
-    const gltf=await loader.loadAsync(assetURL('./models/azur-300-v002.glb'),event=>{
-      const p=event.total?event.loaded/event.total:Math.min(.85,event.loaded/1100000);setProgress(10+p*58,'正在布置家具与落地窗');
-    });
+    const gltf=await loadResidenceModel(loader);
     model=gltf.scene;model.name='AZUR_300_residence';model.position.y=45;scene.add(model);
     model.updateMatrixWorld(true);
     // The shipped GLB has one of the original timber reveals. Cover the wall
