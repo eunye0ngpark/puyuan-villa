@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { buildObjectCraft } from './object-craft.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-// Close-up geometry sits just outside the broad, batched Blender furniture.
+// Close-up replacements and joinery supplement the batched Blender furniture.
 // It follows the same room groups, so floor and roof controls still work.
 export function buildFurnitureCraft(groups) {
   // The Blender source batches every material into one mesh. Remove only the
-  // old bedding and toilets before placing their close-up replacements;
+  // old furnishings before placing their close-up replacements;
   // otherwise two different surfaces occupy the same space and flicker.
   const beds = [
     { floor: 1, x: -10, z: -5, width: 2.0, base: .55 },
@@ -33,6 +34,32 @@ export function buildFurnitureCraft(groups) {
       z - .58, z + .60];
     for (const mat of ['ceramic', 'white']) addZone(floor, mat, fixture);
   }
+  const sofas = [[1,-2.2,.5,3.15,0],[1,3.6,2.4,2.7,-Math.PI/2],
+    [1,-7.9,-1.7,1.8,-Math.PI/2],[2,-7.6,.1,2.2,-Math.PI/2],
+    [2,12.1,-1.7,1.8,-Math.PI/2],[2,12.9,5.6,2.2,-Math.PI/2]];
+  for (const [f,x,z,w,yaw] of sofas) {
+    const base=f===1?.55:4.15, dx=yaw===0?w/2+.04:.53, dz=yaw===0?.53:w/2+.04;
+    for (const mat of ['fabric','fabricDark','fabricRust'])
+      addZone(f,mat,[x-dx,x+dx,base+.34,base+1.32,z-dz,z+dz]);
+  }
+  for (const [f,x,z,w,h] of [[1,-10.65,.25,6,2.75],[2,6.55,4.2,1,2.1],[2,13.45,4.2,1,2.1]]) {
+    const base=f===1?.55:4.15;
+    for (const mat of ['bookRed','bookGreen','bookBlue','paper'])
+      addZone(f,mat,[x-w/2,x+w/2,base+.12,base+h,z-.01,z+.26]);
+  }
+  for (const x of [8.6,11.4]) {
+    for (const mat of ['blackMetal','screen']) addZone(2,mat,[x-.4,x+.4,5.15,6.01,1.05,1.28]);
+    addZone(2,'black',[x-.28,x+.28,4.98,5.04,1.54,1.76]);
+  }
+  for (const x of [7.65,12.35]) for (const mat of ['blackMetal','emissiveCool'])
+    addZone(2,mat,[x-.24,x+.24,4.19,5.36,.86,1.57]);
+  for (const mat of ['steel','bronze']) addZone(1,mat,[8.1,9.28,1.45,2.01,-7.55,-6.8]);
+  addZone(1,'walnut',[6.4,13.6,1.43,1.47,-7.65,-6.85]);
+  for(const mat of ['blackMetal','steel']) addZone(1,mat,[6.99,7.61,1.54,2.16,-7.4,-6.85]);
+  for(const mat of ['blackMetal','steel']) addZone(1,mat,[7.77,8.28,1.55,1.91,-7.34,-6.96]);
+  for(const mat of ['steel']) addZone(1,mat,[9.30,10.30,1.57,1.63,-7.35,-6.95]);
+  // Replace the continuous worktop with four pieces around a genuine sink opening.
+  addZone(1,'marble',[6.36,13.64,1.44,1.56,-7.67,-6.83]);
   for (const [name, zones] of sourceZones) {
     const floor = name.startsWith('Floor1') ? groups.Floor1 : groups.Floor2;
     const source = floor.getObjectByName(name);
@@ -277,17 +304,24 @@ export function buildFurnitureCraft(groups) {
   function sofa(floor, x, z, w, yaw, dark = false) {
     const base = floor === 1 ? .55 : 4.15;
     const group = localGroup(floor, x, base, z, yaw, 'SculptedSofa');
+    const upholstery = dark ? darkLinen : linen;
+    rounded(group,[w-.22,.25,.79],.10,upholstery,0,.47,.025);
+    rounded(group,[w-.12,.60,.18],.075,upholstery,0,.91,-.39);
     const count = Math.max(2, Math.round(w / 1.05));
-    softPad(group, [w - .25, .22, .81], .10, dark ? darkLinen : linen, 0, .66, .075, 2.8);
-    for (let i = 0; i < count; i++) {
-      const cw = (w - .28) / count;
-      const cx = (i - (count - 1) / 2) * cw;
-      const back = softPad(group, [cw - .015, .57, .23], .095, dark ? darkLinen : linen, cx, 1.00, -.235, i + 4);
-      back.rotation.x = -.10;
+    for (let i=0;i<count;i++) {
+      const cw=(w-.39)/count, cx=(i-(count-1)/2)*cw;
+      softPad(group,[cw-.025,.19,.73],.085,upholstery,cx,.675,.06,i+2);
+      const backGroup=new THREE.Group(); backGroup.position.set(cx,.99,-.22); backGroup.rotation.x=-.12; group.add(backGroup);
+      clothPillow(backGroup,cw-.025,.55,.29,upholstery,0,0,0,i+4);
+      tube(group,[[cx-cw*.44,.69,.39],[cx,.70,.425],[cx+cw*.44,.69,.39]],.0035,seam,18);
     }
-    for (const side of [-1, 1]) {
-      softPad(group, [.23, .21, .91], .09, dark ? darkLinen : linen, side * (w / 2 - .07), .95, 0, side);
-      tube(group, [[side * (w / 2 - .06), .99, -.42], [side * (w / 2 - .06), 1.07, 0], [side * (w / 2 - .06), .99, .43]], .007, seam);
+    for (const side of [-1,1]) {
+      rounded(group,[.18,.55,.92],.08,upholstery,side*(w/2-.09),.63,0);
+      softPad(group,[.22,.15,.91],.065,upholstery,side*(w/2-.09),.92,0,side);
+      const pillowGroup=new THREE.Group();
+      pillowGroup.position.set(side*(w*.5-.44),.99,.10);
+      pillowGroup.rotation.set(-.16,side*-.18,side*.15); group.add(pillowGroup);
+      clothPillow(pillowGroup,.43,.44,.23,side<0?warm:moss,0,0,0,side*3);
     }
   }
 
@@ -362,4 +396,5 @@ export function buildFurnitureCraft(groups) {
   for (const [floor,x,z] of [[1,-5.15,-6.5],[2,-3.65,-6.5]]) toilet(floor,x,z);
   treadmill();
   fridge();
+  buildObjectCraft(groups, { rounded, mesh, sphere, tube, localGroup, material, walnut, steel, darkSteel, rubber, porcelain });
 }

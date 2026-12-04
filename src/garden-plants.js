@@ -255,8 +255,28 @@ function spray(batch, tile, origin, angle, length, spread, rise, droop, roll, ti
   }
 }
 
-function leafyTwigs(batch, kind, origin, angle, size, shadeLevel, r) {
-  const count = kind === 'pine' ? 6 : 5;
+function leafyTwigs(batch, kind, origin, angle, size, shadeLevel, r, solid = null) {
+  if(solid) {
+    for(let n=0;n<24;n++) {
+      const a=angle+n*GOLDEN_ANGLE, reach=size*(.1+.65*r());
+      const center=origin.clone().add(horizontal(a,reach,size*(r()-.3)*.55));
+      const length=size*between(r,.14,.25), width=length*(kind==='maple'?.62:.37);
+      const axis=horizontal(a,1,between(r,-.4,.7)).normalize();
+      const side=axis.clone().cross(v(.1,1,.2)).normalize();
+      const normal=side.clone().cross(axis).normalize();
+      const color=new THREE.Color(kind==='maple'?'#876441':'#526d3b').multiplyScalar(between(r,.72,1.28));
+      const start=solid.positions.length/3;
+      for(let j=0;j<5;j++) {
+        const t=j/4, middle=center.clone().addScaledVector(axis,length*t).addScaledVector(normal,length*.22*Math.sin(t*Math.PI));
+        const span=Math.sin(Math.PI*t)*width*.5;
+        solid.vertex(middle.clone().addScaledVector(side,-span).addScaledVector(normal,-span*.24),color);
+        solid.vertex(middle,color.clone().multiplyScalar(1.13));
+        solid.vertex(middle.clone().addScaledVector(side,span).addScaledVector(normal,-span*.24),color);
+        if(j)for(let k=0;k<2;k++){const q=start+(j-1)*3+k;solid.indices.push(q,q+1,q+3,q+1,q+4,q+3);}
+      }
+    }
+  }
+  const count = kind === 'pine' ? 6 : solid ? 2 : 5;
   for (let j = 0; j < count; j++) {
     const dir = angle + (j - (count - 1) / 2) * .72 + between(r, -.5, .5);
     const s = size * between(r, .7, 1.2);
@@ -281,7 +301,7 @@ function broadTree(b, kind, base, h, r) {
     const stem = [0, .12, .35, .57, .79, 1].map(t => start.clone()
       .add(horizontal(az + .45 * Math.sin(t * 4), lean * Math.pow(t, 1.3), stemHeight * t)));
     const girth = h * (k ? .012 : maple ? .019 : .028);
-    limb(b.wood, stem, [1.45, .89, .68, .49, .28, .055].map(n => n * girth), bark, 10, true);
+    limb(b.wood, stem, [1.45, .89, .68, .49, .28, .055].map(n => n * girth), bark, 16, true);
     // Buttress roots fade below grade, avoiding a cut-off trunk at eye level.
     for (let i = 0; i < (k ? 2 : 5); i++) {
       const dir = az + i * GOLDEN_ANGLE;
@@ -314,11 +334,11 @@ function broadTree(b, kind, base, h, r) {
           const tip = pos.clone().add(horizontal(a3, h * between(r, .034, .088), h * between(r, .006, .067)));
           limb(b.wood, [pos, tip], [h * .0018, h * .00052], bark, 4);
           const light = .78 + .31 * Math.max(0, (tip.y - base.y) / h);
-          leafyTwigs(b.leaves, kind, tip, a3, h * between(r, .085, .13), light, r);
+          leafyTwigs(b.leaves, kind, tip, a3, h * between(r, .085, .13), light, r, b.solidLeaves);
         }
       }
     }
-    leafyTwigs(b.leaves, kind, stem.at(-1), az, h * .1, 1.05, r);
+    leafyTwigs(b.leaves, kind, stem.at(-1), az, h * .1, 1.05, r, b.solidLeaves);
   }
 }
 
@@ -327,7 +347,7 @@ function pineTree(b, base, h, r) {
   const az = r() * TAU;
   const trunk = [0, .15, .31, .48, .66, .81, .94].map(t => base.clone()
     .add(horizontal(az + Math.sin(t * 12) * .72, h * (.16 * t + .03 * Math.sin(t * 10)), h * t)));
-  limb(b.wood, trunk, [.049, .033, .026, .022, .016, .009, .002].map(n => n * h), bark, 12, true);
+  limb(b.wood, trunk, [.049, .033, .026, .022, .016, .009, .002].map(n => n * h), bark, 18, true);
   for (let i = 0; i < 12; i++) {
     const t = .23 + i * .063 + r() * .032;
     const pos = pointAlong(trunk, t), dir = az + i * GOLDEN_ANGLE + between(r, -.38, .38);
@@ -413,7 +433,7 @@ export function createPlanting() {
   const beds = new Map();
   function bedAt(x, z) {
     const k = `${Math.floor(x / 21)},${Math.floor(z / 21)}`;
-    if (!beds.has(k)) beds.set(k, { wood: new Batch(), leaves: new Batch(), blades: new Batch() });
+    if (!beds.has(k)) beds.set(k, { wood: new Batch(), leaves: new Batch(), blades: new Batch(), solidLeaves: new Batch() });
     return beds.get(k);
   }
   function plantSeed(x, z, seed) {
@@ -435,6 +455,7 @@ export function createPlanting() {
       group.name = 'Garden planting';
       const materials = {
         wood: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97 }),
+        solidLeaves: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .83, side: THREE.DoubleSide }),
         blades: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: THREE.DoubleSide }),
         leaves: new THREE.MeshStandardMaterial({ vertexColors: true, map: createAtlas(), alphaTest: .26, side: THREE.DoubleSide, roughness: .82 }),
       };
